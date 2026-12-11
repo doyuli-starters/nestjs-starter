@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, count, desc, eq, isNull } from 'drizzle-orm';
 import { ERROR_CODES } from '#/common/constants/index.js';
 import { Cacheable } from '#/common/decorators/index.js';
+import type { Paginated } from '#/common/dto/index.js';
 import { BusinessException } from '#/common/exceptions/index.js';
 import { AuditAction, AuditLogService } from '#/common/logger/index.js';
 import { comparePassword, hashPassword } from '#/common/utils/index.js';
@@ -21,6 +22,8 @@ export type UserProfile = Pick<
   keyof typeof profileColumns
 >;
 
+type UserListItem = Pick<typeof users.$inferSelect, 'id' | 'name'>;
+
 const USER_CACHE_PREFIX = 'user:profile';
 const USER_CACHE_TTL = 300;
 
@@ -30,6 +33,28 @@ export class UserService {
     @Inject(DATABASE_CONNECTION) private readonly db: Database,
     private readonly auditLogService: AuditLogService,
   ) {}
+
+  async list(page: number, pageSize: number): Promise<Paginated<UserListItem>> {
+    const activeUsers = isNull(users.deletedAt);
+    const [list, [{ total }]] = await Promise.all([
+      this.db
+        .select({ id: users.id, name: users.name })
+        .from(users)
+        .where(activeUsers)
+        .orderBy(desc(users.createdAt), desc(users.id))
+        .limit(pageSize)
+        .offset((page - 1) * pageSize),
+      this.db.select({ total: count() }).from(users).where(activeUsers),
+    ]);
+
+    return {
+      list,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.ceil(total / pageSize),
+    };
+  }
 
   @Cacheable({
     prefix: USER_CACHE_PREFIX,
