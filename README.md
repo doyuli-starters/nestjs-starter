@@ -1,16 +1,19 @@
 # NestJS Starter
 
-A minimal NestJS starter with TypeScript, TypeORM, MySQL, Redis caching, JWT authentication, Winston logging, and Vitest.
+A minimal NestJS starter with TypeScript, Drizzle ORM, MySQL, Zod request validation via `nestjs-zod`, Redis caching, JWT authentication, Winston logging, and Vitest.
 
 ## Setup
+
+Create an empty MySQL database, then configure `DATABASE_URL`, `REDIS_URL`, and `JWT_SECRET` in `.env` before running the migration.
 
 ```bash
 pnpm install
 cp .env.example .env
-pnpm migration:run
+# Edit .env with your local settings.
+pnpm db:migrate
 ```
 
-Requires running MySQL and Redis instances (connection settings live in `.env`).
+The app and Drizzle CLI both load `.env.local` before `.env`. Environment variables from the shell take precedence. Setup requires running MySQL and Redis instances.
 
 ## Development
 
@@ -31,11 +34,11 @@ pnpm start:prod                   # run the production build
 pnpm lint                         # run oxlint
 pnpm test                         # run tests
 pnpm test:watch                   # run tests in watch mode
-pnpm migration:create <path>      # create an empty migration
-pnpm migration:generate <path>    # generate a migration from entity changes
-pnpm migration:run                # run pending migrations
-pnpm migration:revert             # revert the last migration
-pnpm migration:show               # list migrations and their status
+pnpm db:generate --name add-users # generate SQL from schema changes
+pnpm db:migrate                   # apply pending SQL migrations
+pnpm db:check                     # check migration history for conflicts
+pnpm db:push                      # sync schema directly (throwaway local DBs only)
+pnpm db:studio                    # open Drizzle Studio
 ```
 
 ## Notes
@@ -43,6 +46,6 @@ pnpm migration:show               # list migrations and their status
 - Config loading and env validation live in `src/config`.
 - Shared middleware, guards, filters, interceptors, and the logger live in `src/common`.
 - Feature modules live in `src/modules` (auth, user).
-- Migrations live in `src/database/migrations`. The CLI runs directly on `.ts` sources via ts-node, so no build is needed: `pnpm migration:generate src/database/migrations/add-users`.
+- Drizzle schemas live in `src/database/schema`. After editing a schema, generate and review the SQL in `src/database/migrations`, then apply it with `pnpm db:migrate`. Keep the SQL and generated metadata in version control. Migrations do not run on application startup.
 - All responses use a unified body: `{ code, message, data, timestamp, path }`. `code` is `0` on success; on error it carries a business code from `src/common/constants/error-codes.ts`. HTTP status codes remain standard.
 - Tests are picked up from `**/*.spec.ts`.

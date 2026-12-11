@@ -23,11 +23,11 @@
     "lint": "oxlint src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",
-    "migration:create": "typeorm migration:create src/database/migrations/migration",
-    "migration:generate": "typeorm-ts-node-esm migration:generate --pretty -d src/database/data-source.ts src/database/migrations/migration",
-    "migration:run": "typeorm-ts-node-esm migration:run -d src/database/data-source.ts",
-    "migration:revert": "typeorm-ts-node-esm migration:revert -d src/database/data-source.ts",
-    "migration:show": "typeorm-ts-node-esm migration:show -d src/database/data-source.ts"
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:check": "drizzle-kit check",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
@@ -37,17 +37,15 @@
     "@nestjs/jwt": "^12.0.1",
     "@nestjs/passport": "^12.0.0",
     "@nestjs/platform-express": "^12.0.1",
-    "@nestjs/typeorm": "^12.0.1",
     "bcryptjs": "^3.0.3",
-    "class-transformer": "^0.5.1",
-    "class-validator": "^0.15.1",
     "dotenv": "^17.4.2",
+    "drizzle-orm": "^0.45.4",
     "ioredis": "^6.0.0",
     "mysql2": "^3.24.3",
+    "nestjs-zod": "^5.6.0",
     "passport-jwt": "^4.0.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "typeorm": "^1.1.1",
     "winston": "^3.19.0",
     "zod": "^4.5.4"
   },
@@ -57,9 +55,9 @@
     "@types/express": "^5.0.0",
     "@types/node": "^24.0.0",
     "@types/passport-jwt": "^4.0.1",
+    "drizzle-kit": "^0.31.11",
     "oxlint": "^1.58.0",
     "prettier": "^3.4.2",
-    "ts-node": "^10.9.2",
     "typescript": "^6.0.2",
     "vitest": "^4.1.2"
   }

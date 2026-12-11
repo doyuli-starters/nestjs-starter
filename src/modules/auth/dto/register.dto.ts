@@ -1,13 +1,10 @@
-import { IsEmail, IsString, MinLength, Matches } from 'class-validator';
+import { createZodDto } from 'nestjs-zod';
+import { z } from 'zod';
+import { emailSchema, newPasswordSchema } from './credentials.schema.js';
 
-export class RegisterDto {
-  @IsEmail({}, { message: '邮箱格式不正确' })
-  email: string;
+const registerSchema = z.object({
+  email: emailSchema,
+  password: newPasswordSchema,
+});
 
-  @IsString()
-  @MinLength(8, { message: '密码至少8位' })
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, {
-    message: '密码必须包含大小写字母和数字',
-  })
-  password: string;
-}
+export class RegisterDto extends createZodDto(registerSchema) {}

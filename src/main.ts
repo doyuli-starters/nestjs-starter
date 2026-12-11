@@ -1,5 +1,5 @@
 import { NestFactory, Reflector } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import { ZodValidationPipe } from 'nestjs-zod';
 import { AppModule } from './app.module.js';
 import { LoggerService } from './common/logger/index.js';
 import {
@@ -25,7 +25,7 @@ async function bootstrap() {
     new LoggingInterceptor(),
     new TimeoutInterceptor(reflector),
   );
-  app.useGlobalPipes(new ValidationPipe());
+  app.useGlobalPipes(new ZodValidationPipe());
   app.enableShutdownHooks();
   app.enableCors();
 

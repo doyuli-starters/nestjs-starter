@@ -1,10 +1,8 @@
 import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import {
   appConfig,
-  databaseConfig,
   jwtConfig,
   redisConfig,
   configValidationSchema,
@@ -19,6 +17,7 @@ import { LoggerModule } from './common/logger/index.js';
 import { RedisModule } from './common/redis/index.js';
 import { JwtAuthGuard } from './common/guards/index.js';
 import { EventsModule } from './common/events/events.module.js';
+import { DatabaseModule } from './database/index.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { UserModule } from './modules/user/user.module.js';
 
@@ -27,12 +26,10 @@ import { UserModule } from './modules/user/user.module.js';
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env.local', '.env'],
-      load: [appConfig, databaseConfig, jwtConfig, redisConfig],
+      load: [appConfig, jwtConfig, redisConfig],
       validationSchema: configValidationSchema,
     }),
-    TypeOrmModule.forRootAsync({
-      useFactory: () => databaseConfig(),
-    }),
+    DatabaseModule,
     LoggerModule,
     RedisModule,
     EventsModule,

@@ -1,9 +1,10 @@
-import { IsEmail, IsString } from 'class-validator';
+import { createZodDto } from 'nestjs-zod';
+import { z } from 'zod';
+import { emailSchema } from './credentials.schema.js';
 
-export class LoginDto {
-  @IsEmail({}, { message: '邮箱格式不正确' })
-  email: string;
+const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string({ error: '密码不能为空' }).min(1, '密码不能为空'),
+});
 
-  @IsString({ message: '密码不能为空' })
-  password: string;
-}
+export class LoginDto extends createZodDto(loginSchema) {}

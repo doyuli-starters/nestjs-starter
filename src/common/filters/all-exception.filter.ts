@@ -7,6 +7,8 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
+import { ZodValidationException } from 'nestjs-zod';
+import { ZodError } from 'zod';
 import { ERROR_CODES } from '../constants/index.js';
 import { isObject } from '../utils/index.js';
 
@@ -32,12 +34,18 @@ export class AllExceptionFilter implements ExceptionFilter {
         ? exceptionResponse.code
         : this.mapStatusCode(status);
 
+    const zodError =
+      exception instanceof ZodValidationException
+        ? exception.getZodError()
+        : undefined;
     let message: unknown =
-      isObject(exceptionResponse) && exceptionResponse.message
-        ? exceptionResponse.message
-        : exception instanceof HttpException
-          ? exception.message
-          : ERROR_CODES.SYSTEM.INTERNAL_ERROR.message;
+      zodError instanceof ZodError
+        ? zodError.issues.map(({ message }) => message)
+        : isObject(exceptionResponse) && exceptionResponse.message
+          ? exceptionResponse.message
+          : exception instanceof HttpException
+            ? exception.message
+            : ERROR_CODES.SYSTEM.INTERNAL_ERROR.message;
 
     if (Array.isArray(message)) {
       message = message.join('; ');
