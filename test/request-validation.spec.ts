@@ -79,6 +79,7 @@ describe('request validation', () => {
     expect(json).toHaveBeenCalledWith(
       expect.objectContaining({
         code: 5001,
+        data: null,
         message: expect.stringContaining(message),
         path: '/test',
       }),

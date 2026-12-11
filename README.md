@@ -47,5 +47,5 @@ pnpm db:studio                    # open Drizzle Studio
 - Shared middleware, guards, filters, interceptors, and the logger live in `src/common`.
 - Feature modules live in `src/modules` (auth, user).
 - Drizzle schemas live in `src/database/schema`. After editing a schema, generate and review the SQL in `src/database/migrations`, then apply it with `pnpm db:migrate`. Keep the SQL and generated metadata in version control. Migrations do not run on application startup.
-- All responses use a unified body: `{ code, message, data, timestamp, path }`. `code` is `0` on success; on error it carries a business code from `src/common/constants/error-codes.ts`. HTTP status codes remain standard.
+- JSON responses use `{ code, message, data, timestamp, path }`. `data` is `null` on errors or when a successful handler returns no value. `code` is `0` on success; errors use a business code when available and otherwise fall back to the HTTP status code. Errors may include `stack` outside production.
 - Tests are picked up from `**/*.spec.ts`.

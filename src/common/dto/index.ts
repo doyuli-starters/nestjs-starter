@@ -1,2 +1,1 @@
-export { ResponseDto } from './response.dto.js';
-export { PaginationDto } from './pagination.dto.js';
+export { createApiResponse, type ApiResponse } from './api-response.js';

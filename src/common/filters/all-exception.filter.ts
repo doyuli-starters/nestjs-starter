@@ -10,6 +10,7 @@ import { Request, Response } from 'express';
 import { ZodValidationException } from 'nestjs-zod';
 import { ZodError } from 'zod';
 import { ERROR_CODES } from '../constants/index.js';
+import { createApiResponse } from '../dto/index.js';
 import { isObject } from '../utils/index.js';
 
 @Catch()
@@ -29,41 +30,36 @@ export class AllExceptionFilter implements ExceptionFilter {
     const exceptionResponse =
       exception instanceof HttpException ? exception.getResponse() : null;
 
+    const responseBody = isObject(exceptionResponse) ? exceptionResponse : null;
     const code =
-      isObject(exceptionResponse) && exceptionResponse.code
-        ? exceptionResponse.code
+      typeof responseBody?.code === 'number' && responseBody.code !== 0
+        ? responseBody.code
         : this.mapStatusCode(status);
 
     const zodError =
       exception instanceof ZodValidationException
         ? exception.getZodError()
         : undefined;
-    let message: unknown =
+    const details =
       zodError instanceof ZodError
         ? zodError.issues.map(({ message }) => message)
-        : isObject(exceptionResponse) && exceptionResponse.message
-          ? exceptionResponse.message
-          : exception instanceof HttpException
-            ? exception.message
-            : ERROR_CODES.SYSTEM.INTERNAL_ERROR.message;
+        : responseBody?.message ?? exceptionResponse;
+    const fallbackMessage =
+      exception instanceof HttpException
+        ? exception.message
+        : ERROR_CODES.SYSTEM.INTERNAL_ERROR.message;
+    const message = Array.isArray(details)
+      ? details.join('; ')
+      : typeof details === 'string' && details
+        ? details
+        : fallbackMessage;
 
-    if (Array.isArray(message)) {
-      message = message.join('; ');
-    }
-
-    this.logger.error(
-      `[${(request as unknown as any).requestId}] ${message}`,
-      (exception as Error).stack,
-    );
+    const stack = exception instanceof Error ? exception.stack : undefined;
+    this.logger.error(`[${request.requestId}] ${message}`, stack);
 
     const errorResponse = {
-      code,
-      message,
-      timestamp: Date.now(),
-      path: request.url,
-      ...(process.env.NODE_ENV !== 'production' && {
-        stack: (exception as Error).stack,
-      }),
+      ...createApiResponse(code, message, null, request.url),
+      ...(process.env.NODE_ENV !== 'production' && stack && { stack }),
     };
 
     response.status(status).json(errorResponse);
